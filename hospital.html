@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hospital Management System</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { 
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; 
+            line-height: 1.6; color: #2900c0b1; 
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); 
+            min-height: 100vh; 
+        }
+        .container { max-width: 1200px; margin: 0 auto; padding: 0 20px; }
+        header { 
+            background: rgba(255,255,255,0.95); backdrop-filter: blur(10px); 
+            box-shadow: 0 2px 20px rgba(0,0,0,0.1); position: fixed; 
+            width: 100%; top: 0; z-index: 1000; 
+        }
+        nav { display: flex; justify-content: space-between; align-items: center; padding: 1rem 0; }
+        .logo { font-size: 1.8rem; font-weight: bold; color: #2c3e50; }
+        .logo i { color: #e74c3c; margin-right: 10px; }
+        .nav-links { display: flex; list-style: none; gap: 2rem; }
+        .nav-links a { text-decoration: none; color: #333; font-weight: 500; transition: color 0.3s; }
+        .nav-links a:hover { color: #e74c3c; }
+        .hero { padding: 120px 0 80px; text-align: center; color: white; }
+        .hero h1 { font-size: 3.5rem; margin-bottom: 1rem; text-shadow: 2px 2px 4px rgba(0,0,0,0.3); }
+        .hero p { font-size: 1.3rem; margin-bottom: 2rem; opacity: 0.9; }
+        .cta-button { 
+            display: inline-block; background: #e74c3c; color: white; 
+            padding: 15px 30px; text-decoration: none; border-radius: 50px; 
+            font-weight: bold; font-size: 1.1rem; transition: all 0.3s; 
+            box-shadow: 0 5px 15px rgba(231,76,60,0.4); border: none; cursor: pointer; 
+        }
+        .cta-button:hover { transform: translateY(-3px); box-shadow: 0 8px 25px rgba(231,76,60,0.6); }
+        .dashboard { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 2rem; padding: 80px 0; }
+        .card { 
+            background: rgba(255,255,255,0.95); backdrop-filter: blur(10px); 
+            border-radius: 20px; padding: 2rem; box-shadow: 0 10px 30px rgba(0,0,0,0.1); 
+            transition: all 0.3s; cursor: pointer; position: relative; overflow: hidden; 
+        }
+        .card::before { content: ''; position: absolute; top: 0; left: 0; right: 0; height: 4px; background: linear-gradient(90deg, #e74c3c, #f39c12, #27ae60); }
+        .card:hover { transform: translateY(-10px); box-shadow: 0 20px 40px rgba(0,0,0,0.2); }
+        .card i { font-size: 3rem; color: #e74c3c; margin-bottom: 1rem; }
+        .card h3 { font-size: 1.5rem; margin-bottom: 0.5rem; color: #2c3e50; }
+        .card .stats { font-size: 2rem; font-weight: bold; color: #27ae60; margin-bottom: 1rem; }
+        .patient-form { max-width: 600px; margin: 80px auto; background: rgba(255,255,255,0.95); backdrop-filter: blur(10px); padding: 3rem; border-radius: 20px; box-shadow: 0 20px 40px rgba(0,0,0,0.1); }
+        .form-group { margin-bottom: 1.5rem; }
+        .form-group label { display: block; margin-bottom: 0.5rem; font-weight: 600; color: #2c3e50; }
+        .form-group input, .form-group select, .form-group textarea { width: 100%; padding: 12px 15px; border: 2px solid #e1e8ed; border-radius: 10px; font-size: 1rem; transition: border-color 0.3s; }
+        .form-group input:focus, .form-group select:focus, .form-group textarea:focus { outline: none; border-color: #e74c3c; }
+        .patients-table { margin: 80px auto; max-width: 1200px; background: rgba(255,255,255,0.95); backdrop-filter: blur(10px); border-radius: 20px; overflow: hidden; box-shadow: 0 20px 40px rgba(0,0,0,0.1); }
+        .patients-table h2 { padding: 2rem; color: #2c3e50; border-bottom: 2px solid #e1e8ed; }
+        table { width: 100%; border-collapse: collapse; }
+        th, td { padding: 1.2rem; text-align: left; border-bottom: 1px solid #e1e8ed; }
+        th { background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; font-weight: 600; }
+        tr:hover { background: #f8f9fa; }
+        .status { padding: 5px 12px; border-radius: 20px; font-size: 0.85rem; font-weight: bold; }
+        .status.active { background: #d4edda; color: #155724; }
+        .status.pending { background: #fff3cd; color: #856404; }
+        .status.discharged { background: #f8d7da; color: #721c24; }
+        .btn-edit, .btn-delete { background: none; border: none; padding: 8px; margin: 0 5px; border-radius: 5px; cursor: pointer; font-size: 1rem; transition: all 0.3s; }
+        .btn-edit { color: #3498db; }
+        .btn-edit:hover { background: #3498db; color: white; transform: scale(1.1); }
+        .btn-delete { color: #e74c3c; }
+        .btn-delete:hover { background: #e74c3c; color: white; transform: scale(1.1); }
+        .modal { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.8); z-index: 2000; backdrop-filter: blur(5px); }
+        .modal-content { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); background: white; padding: 2rem; border-radius: 20px; max-width: 500px; width: 90%; text-align: center; }
+        .close { float: right; font-size: 2rem; cursor: pointer; color: #999; }
+        .close:hover { color: #333; }
+        @media (max-width: 768px) { .nav-links { display: none; } .hero h1 { font-size: 2.5rem; } .dashboard { grid-template-columns: 1fr; padding: 40px 0; } .patient-form, .patients-table { margin: 40px 20px; } }
+    </style>
+</head>
+<body>
+    <header>
+        <nav class="container">
+            <div class="logo"><i class="fas fa-hospital"></i>MediCare HMS</div>
+            <ul class="nav-links">
+                <li><a href="#home">Home</a></li>
+                <li><a href="#dashboard">Dashboard</a></li>
+                <li><a href="#patients">Patients</a></li>
+                <li><a href="#add-patient">Add Patient</a></li>
+            </ul>
+        </nav>
+    </header>
+
+    <section id="home" class="hero">
+        <div class="container">
+            <h1>Hospital Management System</h1>
+            <p>Streamline your hospital operations</p>
+            <a href="#dashboard" class="cta-button">View Dashboard</a>
+        </div>
+    </section>
+
+    <section id="dashboard" class="dashboard container">
+        <div class="card"><i class="fas fa-users"></i><h3>Total Patients</h3><div class="stats" id="totalPatients">4</div></div>
+        <div class="card"><i class="fas fa-user-md"></i><h3>Doctors</h3><div class="stats">28</div></div>
+        <div class="card"><i class="fas fa-bed"></i><h3>Available Beds</h3><div class="stats">45</div></div>
+        <div class="card"><i class="fas fa-calendar-check"></i><h3>Today's Appointments</h3><div class="stats" id="todayAppointments">0</div></div>
+    </section>
+
+    <section id="add-patient" class="patient-form">
+        <h2 style="text-align: center; margin-bottom: 2rem; color: #2c3e50;"><i class="fas fa-user-plus"></i>Add New Patient</h2>
+        <form id="patientForm">
+            <div class="form-group">
+                <label>Full Name *</label>
+                <input type="text" id="patientName" required>
+            </div>
+            <div class="form-group">
+                <label>Age *</label>
+                <input type="number" id="patientAge" min="1" max="120" required>
+            </div>
+            <div class="form-group">
+                <label>Gender *</label>
+                <select id="patientGender" required>
+                    <option value="">Select</option>
+                    <option value="Male">Male</option>
+                    <option value="Female">Female</option>
+                    <option value="Other">Other</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label>Contact *</label>
+                <input type="tel" id="patientContact" required>
+            </div>
+            <div class="form-group">
+                <label>Condition *</label>
+                <textarea id="patientCondition" rows="3" required></textarea>
+            </div>
+            <div class="form-group">
+                <label>Doctor *</label>
+                <select id="patientDoctor" required>
+                    <option value="">Select Doctor</option>
+                    <option value="Dr. John Smith">Dr. John Smith</option>
+                    <option value="Dr. Sarah Johnson">Dr. Sarah Johnson</option>
+                    <option value="Dr. Michael Brown">Dr. Michael Brown</option>
+                    <option value="Dr. Emily Davis">Dr. Emily Davis</option>
+                </select>
+            </div>
+            <button type="submit" class="cta-button" style="width:100%;"><i class="fas fa-save"></i> Add Patient</button>
+        </form>
+    </section>
+
+    <section id="patients" class="patients-table">
+        <h2><i class="fas fa-list"></i> Patients List <span id="patientsCount" style="background:#e74c3c;color:white;padding:5px 12px;border-radius:20px;font-size:0.9rem;font-weight:bold;">(4)</span></h2>
+        <div style="overflow-x:auto;">
+            <table>
+                <thead>
+                    <tr>
+                        <th>ID</th><th>Name</th><th>Age</th><th>Gender</th><th>Contact</th><th>Condition</th><th>Doctor</th><th>Status</th><th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody id="patientsTableBody"></tbody>
+            </table>
+        </div>
+    </section>
+
+    <div id="successModal" class="modal">
+        <div class="modal-content">
+            <span class="close">&times;</span>
+            <i class="fas fa-check-circle" style="font-size:4rem;color:#27ae60;margin-bottom:1rem;"></i>
+            <h2>Success!</h2>
+            <p id="modalMessage" style="font-size:1.1rem;"></p>
+        </div>
+    </div>
+
+    <script>
+        let patients = [
+            {id:1,name:"John Doe",age:45,gender:"Male",contact:"+1-234-567-8901",condition:"Hypertension",doctor:"Dr. John Smith",status:"active"},
+            {id:2,name:"Jane Smith",age:32,gender:"Female",contact:"+1-234-567-8902",condition:"Diabetes",doctor:"Dr. Sarah Johnson",status:"pending"},
+            {id:3,name:"Mike Johnson",age:28,gender:"Male",contact:"+1-234-567-8903",condition:"Fracture",doctor:"Dr. Michael Brown",status:"active"},
+            {id:4,name:"Emily Davis",age:67,gender:"Female",contact:"+1-234-567-8904",condition:"Pneumonia",doctor:"Dr. Emily Davis",status:"discharged"}
+        ];
+
+        document.addEventListener('DOMContentLoaded', function() {
+            loadPatients();
+            updateStats();
+            
+            document.querySelectorAll('a[href^="#"]').forEach(a => {
+                a.addEventListener('click', e => {
+                    e.preventDefault();
+                    document.querySelector(a.getAttribute('href')).scrollIntoView({behavior:'smooth'});
+                });
+            });
+
+            document.getElementById('patientForm').addEventListener('submit', addPatient);
+            document.querySelector('.close').addEventListener('click', () => document.getElementById('successModal').style.display = 'none');
+        });
+
+        function addPatient(e) {
+            e.preventDefault();
+            const newPatient = {
+                id: patients.length + 1,
+                name: document.getElementById('patientName').value,
+                age: document.getElementById('patientAge').value,
+                gender: document.getElementById('patientGender').value,
+                contact: document.getElementById('patientContact').value,
+                condition: document.getElementById('patientCondition').value,
+                doctor: document.getElementById('patientDoctor').value,
+                status: 'active'
+            };
+            patients.unshift(newPatient);
+            loadPatients();
+            updateStats();
+            showModal('Patient <strong>' + newPatient.name + '</strong> added successfully!');
+            document.getElementById('patientForm').reset();
+        }
+
+        function loadPatients() {
+            const tbody = document.getElementById('patientsTableBody');
+            tbody.innerHTML = '';
+            patients.forEach(patient => {
+                const row = document.createElement('tr');
+                row.innerHTML = `
+                    <td>${patient.id}</td>
+                    <td>${patient.name}</td>
+                    <td>${patient.age}</td>
+                    <td>${patient.gender}</td>
+                    <td>${patient.contact}</td>
+                    <td>${patient.condition}</td>
+                    <td>${patient.doctor}</td>
+                    <td><span class="status ${patient.status}">${patient.status.charAt(0).toUpperCase() + patient.status.slice(1)}</span></td>
+                    <td>
+                        <button onclick="editPatient(${patient.id})" class="btn-edit" title="Edit"><i class="fas fa-edit"></i></button>
+                        <button onclick="deletePatient(${patient.id})" class="btn-delete" title="Delete"><i class="fas fa-trash"></i></button>
+                    </td>
+                `;
+                tbody.appendChild(row);
+            });
+        }
+
+        function updateStats() {
+            document.getElementById('totalPatients').textContent = patients.length;
+            document.getElementById('todayAppointments').textContent = patients.filter(p => p.status === 'active').length;
+            document.getElementById('patientsCount').textContent = `(${patients.length})`;
+        }
+
+        function showModal(message) {
+            document.getElementById('modalMessage').innerHTML = message;
+            document.getElementById('successModal').style.display = 'block';
+            setTimeout(() => document.getElementById('successModal').style.display = 'none', 3000);
+        }
+
+        function deletePatient(id) {
+            if(confirm('Delete this patient?')) {
+                patients = patients.filter(p => p.id !== id);
+                loadPatients();
+                updateStats();
+                showModal('Patient deleted!');
+            }
+        }
+
+        function editPatient(id) {
+            const patient = patients.find(p => p.id === id);
+            document.getElementById('patientName').value = patient.name;
+            document.getElementById('patientAge').value = patient.age;
+            document.getElementById('patientGender').value = patient.gender;
+            document.getElementById('patientContact').value = patient.contact;
+            document.getElementById('patientCondition').value = patient.condition;
+            document.getElementById('patientDoctor').value = patient.doctor;
+            document.getElementById('add-patient').scrollIntoView({behavior:'smooth'});
+            showModal('Edit patient details and click Add Patient to update');
+        }
+    </script>
+</body>
+</html>
